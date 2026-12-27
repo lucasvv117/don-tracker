@@ -1,4 +1,4 @@
-// ===== Associations =====
+// ===== Associations (statiques côté front) =====
 const ORGS = [
   {
     id: 'arc',
@@ -41,31 +41,14 @@ const THEME_COLORS = {
   'Environnement & océans': '#2a9d8f',
 };
 
-// ===== Stockage (localStorage) =====
-const KEY = 'mes-dons-data-v1';
+// ===== Données via l'API (Vercel Postgres) =====
+let dons = [];
 
-function loadDons() {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) return JSON.parse(raw);
-  } catch (e) { /* ignore */ }
-  // Données de démo au premier lancement
-  const today = new Date();
-  const iso = (d) => d.toISOString().slice(0, 10);
-  const prev = new Date(today.getFullYear(), today.getMonth() - 1, 15);
-  return [
-    { id: crypto.randomUUID(), orgId: 'arc', amount: 30, date: iso(today), type: 'mensuel', note: 'Don mensuel' },
-    { id: crypto.randomUUID(), orgId: 'restos', amount: 50, date: iso(today), type: 'ponctuel', note: '' },
-    { id: crypto.randomUUID(), orgId: 'logement', amount: 20, date: iso(today), type: 'mensuel', note: '' },
-    { id: crypto.randomUUID(), orgId: 'bloom', amount: 15, date: iso(prev), type: 'mensuel', note: '' },
-  ];
+async function fetchDons() {
+  const r = await fetch('/api/dons');
+  if (!r.ok) throw new Error('API indisponible');
+  ({ dons } = await r.json());
 }
-
-function saveDons(dons) {
-  localStorage.setItem(KEY, JSON.stringify(dons));
-}
-
-let dons = loadDons();
 
 const orgById = (id) => ORGS.find((o) => o.id === id);
 const eur = (n) =>
@@ -193,10 +176,9 @@ function renderList() {
   document.getElementById('empty-msg').style.display = dons.length ? 'none' : 'block';
 
   tbody.querySelectorAll('.del-btn').forEach((btn) =>
-    btn.addEventListener('click', () => {
-      dons = dons.filter((d) => d.id !== btn.dataset.id);
-      saveDons(dons);
-      render();
+    btn.addEventListener('click', async () => {
+      await fetch(`/api/dons?id=${encodeURIComponent(btn.dataset.id)}`, { method: 'DELETE' });
+      await reload();
     })
   );
 }
@@ -207,24 +189,35 @@ function initForm() {
   select.innerHTML = ORGS.map((o) => `<option value="${o.id}">${o.name}</option>`).join('');
   document.getElementById('f-date').value = new Date().toISOString().slice(0, 10);
 
-  document.getElementById('don-form').addEventListener('submit', (e) => {
+  document.getElementById('don-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const amount = parseFloat(document.getElementById('f-amount').value);
     if (!amount || amount <= 0) return;
-    dons.push({
-      id: crypto.randomUUID(),
-      orgId: document.getElementById('f-org').value,
-      amount,
-      date: document.getElementById('f-date').value,
-      type: document.getElementById('f-type').value,
-      note: document.getElementById('f-note').value.trim(),
+    await fetch('/api/dons', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        orgId: document.getElementById('f-org').value,
+        amount,
+        date: document.getElementById('f-date').value,
+        type: document.getElementById('f-type').value,
+        note: document.getElementById('f-note').value.trim(),
+      }),
     });
-    saveDons(dons);
     e.target.reset();
     document.getElementById('f-date').value = new Date().toISOString().slice(0, 10);
-    render();
+    await reload();
   });
 }
 
+async function reload() {
+  await fetchDons();
+  render();
+}
+
+// ===== Démarrage =====
 initForm();
-render();
+reload().catch(() => {
+  document.getElementById('empty-msg').textContent =
+    "Impossible de joindre l'API — vérifie que la base Vercel Postgres est connectée au projet.";
+});
