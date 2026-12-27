@@ -29,6 +29,11 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Méthode non autorisée' });
   } catch (err) {
     console.error(err);
-    return res.status(500).json({ error: 'Erreur serveur' });
+    const hasDbEnv = !!(process.env.POSTGRES_URL || (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY));
+    return res.status(500).json({
+      error: 'Erreur serveur',
+      detail: err.message,
+      dbEnvConfigured: hasDbEnv,
+    });
   }
 }
