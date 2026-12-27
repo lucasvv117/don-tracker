@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mes Dons — Suivi de dons associatifs</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>💛 Mes Dons</h1>
+    <p class="subtitle">Suivi de mes dons associatifs</p>
+  </header>
+
+  <main>
+    <!-- ===== KPIs ===== -->
+    <section class="kpis" id="kpis">
+      <div class="kpi">
+        <span class="kpi-label">Ce mois-ci</span>
+        <span class="kpi-value" id="kpi-month">0 €</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Cette année</span>
+        <span class="kpi-value" id="kpi-year">0 €</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Total depuis le début</span>
+        <span class="kpi-value" id="kpi-total">0 €</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Nombre de dons</span>
+        <span class="kpi-value" id="kpi-count">0</span>
+      </div>
+    </section>
+
+    <!-- ===== Graphiques ===== -->
+    <section class="charts">
+      <div class="card">
+        <h2>Dons par mois (12 derniers mois)</h2>
+        <div class="barchart" id="barchart"></div>
+      </div>
+      <div class="card">
+        <h2>Répartition par thématique</h2>
+        <div class="donut-wrap">
+          <svg class="donut" id="donut" viewBox="0 0 42 42"></svg>
+          <ul class="legend" id="theme-legend"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Associations ===== -->
+    <section class="card">
+      <h2>Mes associations</h2>
+      <div class="orgs" id="orgs"></div>
+    </section>
+
+    <!-- ===== Ajout d'un don ===== -->
+    <section class="card">
+      <h2>Ajouter un don</h2>
+      <form id="don-form" class="don-form">
+        <label>
+          Association
+          <select id="f-org" required></select>
+        </label>
+        <label>
+          Montant (€)
+          <input id="f-amount" type="number" min="0.01" step="0.01" required placeholder="20" />
+        </label>
+        <label>
+          Date
+          <input id="f-date" type="date" required />
+        </label>
+        <label>
+          Type de don
+          <select id="f-type">
+            <option value="ponctuel">Don ponctuel</option>
+            <option value="mensuel">Don mensuel (récurrent)</option>
+          </select>
+        </label>
+        <label>
+          Note (optionnel)
+          <input id="f-note" type="text" placeholder="Ex : campagne de Noël" />
+        </label>
+        <button type="submit" class="btn">Ajouter le don</button>
+      </form>
+    </section>
+
+    <!-- ===== Historique ===== -->
+    <section class="card">
+      <h2>Historique des dons</h2>
+      <table class="don-table">
+        <thead>
+          <tr>
+            <th>Date</th><th>Association</th><th>Montant</th><th>Type</th><th>Thématique</th><th>Note</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="don-list"></tbody>
+      </table>
+      <p id="empty-msg" class="empty">Aucun don pour l'instant — ajoute ton premier don ci-dessus 👆</p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
