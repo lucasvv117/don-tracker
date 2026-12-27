@@ -10,12 +10,15 @@ répartition par thématique, historique ajoutable/supprimable.
 
 ## Déploiement sur Vercel
 1. Importer ce repo sur [vercel.com/new](https://vercel.com/new)
-2. Dans le projet Vercel → onglet **Storage** → **Create Database** → **Postgres**
-   (les variables d'env `POSTGRES_URL`, etc. sont alors injectées automatiquement)
+2. Connecter une base dans l'onglet **Storage** du projet :
+   - **Supabase** (ou Neon/Postgres) : les variables d'env sont injectées automatiquement
+   - Si seule l'intégration Supabase est dispo **sans** `POSTGRES_URL`, exécuter
+     `supabase/schema.sql` une fois dans le SQL Editor de Supabase
 3. Redéployer le projet
 
-La table `dons` est créée automatiquement au premier appel de l'API,
-avec quelques dons de démo.
+L'API détecte automatiquement la base disponible (`POSTGRES_URL` prioritaire,
+sinon `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`). La table `dons` est créée
+automatiquement au premier appel (avec Vercel Postgres/Neon), avec quelques dons de démo.
 
 ## Développement local
 ```bash
